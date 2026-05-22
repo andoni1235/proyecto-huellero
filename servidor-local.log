@@ -1,0 +1,4 @@
+Servidor listo en http://localhost:5500/
+Presiona Ctrl+C para detener el servidor.
+404: /index.html/ws
+404: /script.py

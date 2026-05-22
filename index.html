@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurante Escolar</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+<!-- PANTALLA DE BLOQUEO - Requiere huella del encargado -->
+<div class="pantalla-bloqueo" id="pantallaBloqueo">
+    <div class="bloqueo-contenido">
+        <div class="bloqueo-icono" id="bloqueoIcono">🔒</div>
+        <h2 class="bloqueo-titulo">Acceso Restringido</h2>
+        <p class="bloqueo-mensaje">Se requiere la huella del encargado para ingresar al sistema.</p>
+        <p class="bloqueo-submensaje">Coloca el dedo del encargado en el lector para desbloquear.</p>
+        <button class="btn-desbloquear" id="btnDesbloquear" type="button">
+            <span class="btn-desbloquear-icono">👆</span>
+            Verificar huella del encargado
+        </button>
+        <div class="mensaje" id="mensajeBloqueo"></div>
+    </div>
+</div>
+
+<div class="app" id="appPrincipal" style="display:none;">
+    <header class="app-header">
+        <button class="boton-volver" aria-label="Volver">←</button>
+        <div class="flex-grow">
+            <p class="titulo-app">Restaurante Escolar</p>
+        </div>
+        <button id="btnModoAdmin" class="btn-modo">Acceso Admin</button>
+    </header>
+
+    <main class="main">
+        <section class="seccion vista-control activa" id="vista-control">
+            <section class="panel tarjeta-escaneo">
+                <div class="icono-huella" id="dibujoHuella" role="button" aria-label="Coloca el dedo para escanear"></div>
+                <p class="texto-escaneo" id="textoEscaneo">Coloca el dedo en el lector para iniciar la lectura</p>
+                <p class="subtexto-escaneo">La lectura se iniciará automáticamente al colocar el dedo.</p>
+                <button class="btn-principal" id="btnEscanear" type="button">Escanear huella</button>
+            </section>
+
+            <div class="mensaje" id="mensajeControl"></div>
+
+            <section class="panel tarjeta-estatus" id="tarjetaEstudiante">
+                <div class="resultado">
+                    <span class="icono-check">✔</span>
+                    <div>
+                        <strong>Huella reconocida.</strong>
+                        <p>Acceso permitido.</p>
+                    </div>
+                </div>
+
+                <div class="detalle-estado">
+                        <div class="foto-estudiante"></div>
+                    <div class="datos-estudiante">
+                        <div><strong>Nombre:</strong> <span id="nombreEstudiante"></span></div>
+                        <div><strong>ID:</strong> <span id="codigoEstudiante"></span></div>
+                        <div><strong>Estado:</strong> <span id="estadoEstudiante"></span></div>
+                        <div><strong>Curso:</strong> <span id="cursoEstudiante"></span></div>
+                    </div>
+                    <div class="huella-mini" id="huellaMini"></div>
+                </div>
+
+                <div class="etiqueta-registrada">Huella registrada</div>
+            </section>
+
+
+            <form class="formulario escondido" id="formBuscar">
+                <input id="codigoBuscar" type="text" placeholder="Ejemplo: 10234" autocomplete="off">
+                <button type="submit">Validar almuerzo</button>
+            </form>
+            <button class="escondido" id="btnLimpiar"></button>
+        </section>
+
+        <section class="seccion" id="vista-estudiantes">
+            <section class="panel">
+                <h3>Registrar persona</h3>
+                <form class="formulario" id="formEstudiante">
+                    <div class="selector-rol">
+                        <label class="rol-opcion activa" data-rol="estudiante">
+                            <input type="radio" name="rolRegistro" value="estudiante" checked>
+                            <span class="rol-icono">🎓</span>
+                            <span class="rol-texto">Estudiante</span>
+                        </label>
+                        <label class="rol-opcion" data-rol="encargado">
+                            <input type="radio" name="rolRegistro" value="encargado">
+                            <span class="rol-icono">👔</span>
+                            <span class="rol-texto">Encargado</span>
+                        </label>
+                    </div>
+                    <!-- Campos de Estudiante -->
+                    <div id="camposEstudiante">
+                        <div class="fila">
+                            <input id="nuevoNombre" type="text" placeholder="Nombre completo" required>
+                            <input id="nuevoCodigo" type="text" placeholder="Codigo estudiantil" required>
+                        </div>
+                        <div class="fila">
+                            <input id="nuevoCurso" type="text" placeholder="Curso, ejemplo: 8A" required>
+                            <select id="nuevoEstado">
+                                <option value="Activo">Activo</option>
+                                <option value="Inactivo">Inactivo</option>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Campos de Encargado -->
+                    <div id="camposEncargado" style="display:none;">
+                        <div class="fila">
+                            <input id="nombreEncargado" type="text" placeholder="Nombre completo del encargado">
+                            <input id="cargoEncargado" type="text" placeholder="Cargo (ej: Coordinador)">
+                        </div>
+                    </div>
+                    <button type="submit" id="btnGuardarPersona">Guardar estudiante</button>
+                </form>
+                <div class="mensaje" id="mensajeEstudiante"></div>
+            </section>
+
+            <!-- Lista de Encargados -->
+            <section class="panel">
+                <h3>Encargados registrados</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Cargo</th>
+                            <th>Huella</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaEncargados"></tbody>
+                </table>
+            </section>
+
+            <section class="panel">
+                <h3>Lista de estudiantes</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Codigo</th>
+                            <th>Nombre</th>
+                            <th>Curso</th>
+                            <th>Estado</th>
+                            <th>Huella</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaEstudiantes"></tbody>
+                </table>
+            </section>
+        </section>
+
+        <section class="seccion" id="vista-reportes">
+            <section class="panel">
+                <h3>Registro de entregas</h3>
+                <div class="acciones acciones-tabla">
+                    <button class="secundario" id="btnActualizarReporte">Actualizar</button>
+                    <button class="peligro" id="btnBorrarRegistros">Borrar registros de prueba</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Codigo</th>
+                            <th>Nombre</th>
+                            <th>Curso</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaRegistros"></tbody>
+                </table>
+            </section>
+        </section>
+
+        <section class="seccion" id="vista-login">
+            <section class="panel login-card">
+                <h3>Acceso Administrativo</h3>
+                <p>Ingresa la contraseña para gestionar estudiantes y reportes.</p>
+                <form class="formulario" id="formLogin">
+                    <input id="passAdmin" type="password" placeholder="Contraseña de administrador" required>
+                    <button type="submit">Entrar</button>
+                </form>
+                <div class="mensaje" id="mensajeLogin"></div>
+            </section>
+        </section>
+
+        <section class="seccion" id="vista-asistencia">
+            <section class="panel">
+                <div class="encabezado-asistencia">
+                    <h3>Reporte de Asistencia Semanal</h3>
+                    <p class="rango-semana" id="rangoSemana"></p>
+                </div>
+                <div class="tabla-contenedor">
+                    <table class="tabla-asistencia">
+                        <thead>
+                            <tr>
+                                <th>Estudiante</th>
+                                <th>Lun</th>
+                                <th>Mar</th>
+                                <th>Mié</th>
+                                <th>Jue</th>
+                                <th>Vie</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaAsistencia"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <p class="nota">
+                Este reporte muestra la asistencia de la semana actual (Lunes a Viernes). Las marcas aparecen automáticamente al registrar el ingreso.
+            </p>
+        </section>
+    </main>
+
+    <nav class="menu bottom-nav">
+        <button class="activo" data-vista="control">Inicio</button>
+        <button data-vista="asistencia">Asistencia</button>
+        <button data-vista="reportes">Registros</button>
+        <button data-vista="estudiantes">Configuración</button>
+    </nav>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
